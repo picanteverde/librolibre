@@ -1,0 +1,82 @@
+---
+import Layout from '../layouts/Layout.astro';
+import BookCard from '../components/BookCard.astro';
+import type { Book } from '../types/book';
+import booksData from '../data/books.json';
+
+const books = booksData as Book[];
+const genres = [...new Set(books.flatMap(b => b.genre))].sort();
+---
+
+<Layout title="Catálogo" description="Catálogo completo de libros gratuitos en LibroLibre.">
+  <div class="max-w-6xl mx-auto px-4 py-10">
+    <div class="mb-8">
+      <h1 class="text-3xl font-serif font-bold text-stone-900">Catálogo</h1>
+      <p class="text-stone-500 mt-1">{books.length} libro{books.length !== 1 ? 's' : ''} disponible{books.length !== 1 ? 's' : ''}</p>
+    </div>
+
+    {genres.length > 0 && (
+      <div class="flex flex-wrap gap-2 mb-8" id="genre-filters">
+        <button
+          data-genre="all"
+          class="genre-btn active px-3 py-1.5 rounded-full text-sm font-medium bg-brand-800 text-white transition-colors"
+        >
+          Todos
+        </button>
+        {genres.map(g => (
+          <button
+            data-genre={g}
+            class="genre-btn px-3 py-1.5 rounded-full text-sm font-medium bg-stone-100 text-stone-600 hover:bg-brand-50 hover:text-brand-700 transition-colors"
+          >
+            {g}
+          </button>
+        ))}
+      </div>
+    )}
+
+    {books.length === 0 ? (
+      <div class="text-center py-20 text-stone-400">
+        <p class="text-xl font-serif font-semibold">El catálogo está vacío</p>
+        <p class="mt-2 text-sm">Agrega libros con <code class="bg-stone-100 px-2 py-0.5 rounded">npm run add-book</code></p>
+      </div>
+    ) : (
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5" id="books-grid">
+        {books.map(book => (
+          <div data-genres={book.genre.join(',')}>
+            <BookCard book={book} />
+          </div>
+        ))}
+      </div>
+      <p id="no-results" class="hidden text-center py-16 text-stone-400">
+        No hay libros en este género todavía.
+      </p>
+    )}
+  </div>
+</Layout>
+
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('.genre-btn');
+  const cards = document.querySelectorAll<HTMLElement>('[data-genres]');
+  const noResults = document.getElementById('no-results');
+
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      btns.forEach(b => b.classList.remove('active', 'bg-brand-800', 'text-white'));
+      btns.forEach(b => b.classList.add('bg-stone-100', 'text-stone-600'));
+      btn.classList.add('active', 'bg-brand-800', 'text-white');
+      btn.classList.remove('bg-stone-100', 'text-stone-600');
+
+      const genre = btn.dataset.genre ?? 'all';
+      let visible = 0;
+
+      cards.forEach(card => {
+        const genres = card.dataset.genres?.split(',') ?? [];
+        const show = genre === 'all' || genres.includes(genre);
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+
+      noResults?.classList.toggle('hidden', visible > 0);
+    });
+  });
+</script>

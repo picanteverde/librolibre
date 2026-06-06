@@ -1,0 +1,138 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import type { Book } from '../../types/book';
+import booksData from '../../data/books.json';
+import { url } from '../../utils/url';
+
+export function getStaticPaths() {
+  return (booksData as Book[]).map(book => ({
+    params: { slug: book.slug },
+    props: { book },
+  }));
+}
+
+const { book } = Astro.props as { book: Book };
+const coverSrc = book.cover.startsWith('http') ? book.cover : url(book.cover);
+const hasPdf = book.pdfUrl && book.pdfUrl !== '#';
+const hasAudio = book.audioUrl && book.audioUrl !== '#';
+---
+
+<Layout title={book.title} description={book.description}>
+  <div class="max-w-5xl mx-auto px-4 py-10">
+    <a href={url('catalogo')} class="inline-flex items-center gap-1 text-sm text-brand-700 hover:text-brand-900 mb-8 transition-colors">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+      </svg>
+      Volver al catálogo
+    </a>
+
+    <div class="grid md:grid-cols-[260px_1fr] gap-10">
+      <!-- Cover -->
+      <div class="flex flex-col gap-4">
+        <div class="rounded-2xl overflow-hidden shadow-lg bg-stone-100">
+          <img
+            src={coverSrc}
+            alt={`Portada de ${book.title}`}
+            class="w-full object-cover aspect-[3/4]"
+            onerror={`this.src='${url('covers/placeholder.svg')}'`}
+          />
+        </div>
+
+        <!-- Download buttons -->
+        <div class="flex flex-col gap-2" data-pagefind-ignore>
+          {hasPdf ? (
+            <a
+              href={book.pdfUrl}
+              target="_blank"
+              rel="noopener"
+              class="flex items-center justify-center gap-2 py-3 px-4 bg-brand-800 text-white font-semibold rounded-xl hover:bg-brand-700 transition-colors"
+            >
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              Descargar PDF
+            </a>
+          ) : (
+            <span class="flex items-center justify-center gap-2 py-3 px-4 bg-stone-200 text-stone-400 font-semibold rounded-xl cursor-default">
+              PDF no disponible
+            </span>
+          )}
+          {hasAudio ? (
+            <a
+              href={book.audioUrl}
+              target="_blank"
+              rel="noopener"
+              class="flex items-center justify-center gap-2 py-3 px-4 bg-amber-500 text-white font-semibold rounded-xl hover:bg-amber-400 transition-colors"
+            >
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M12 6v12m0 0l-3.536-3.536M12 18l3.536-3.536M6.464 8.464a9 9 0 000 7.072"/>
+              </svg>
+              Descargar audiolibro
+            </a>
+          ) : (
+            <span class="flex items-center justify-center gap-2 py-3 px-4 bg-stone-200 text-stone-400 font-semibold rounded-xl cursor-default">
+              Audio no disponible
+            </span>
+          )}
+        </div>
+      </div>
+
+      <!-- Info -->
+      <div class="flex flex-col gap-5" data-pagefind-body>
+        <div>
+          <div class="flex flex-wrap gap-2 mb-3">
+            {book.genre.map(g => (
+              <span class="text-sm font-medium px-3 py-1 rounded-full bg-brand-50 text-brand-700 border border-brand-100">
+                {g}
+              </span>
+            ))}
+          </div>
+          <h1 class="text-3xl md:text-4xl font-serif font-bold text-stone-900 leading-tight">
+            {book.title}
+          </h1>
+          <p class="text-lg text-stone-500 mt-2">{book.author}</p>
+        </div>
+
+        <div class="flex flex-wrap gap-5 text-sm text-stone-500 border-y border-stone-100 py-4">
+          {book.year > 0 && (
+            <div>
+              <span class="block text-xs text-stone-400 uppercase tracking-wide mb-0.5">Año</span>
+              <span class="font-medium text-stone-700">{book.year}</span>
+            </div>
+          )}
+          {book.pages > 0 && (
+            <div>
+              <span class="block text-xs text-stone-400 uppercase tracking-wide mb-0.5">Páginas</span>
+              <span class="font-medium text-stone-700">{book.pages}</span>
+            </div>
+          )}
+          {book.duration && (
+            <div>
+              <span class="block text-xs text-stone-400 uppercase tracking-wide mb-0.5">Duración audio</span>
+              <span class="font-medium text-stone-700">{book.duration}</span>
+            </div>
+          )}
+          <div>
+            <span class="block text-xs text-stone-400 uppercase tracking-wide mb-0.5">Idioma</span>
+            <span class="font-medium text-stone-700 uppercase">{book.language}</span>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="text-sm font-semibold uppercase tracking-wide text-stone-400 mb-2">Descripción</h2>
+          <p class="text-stone-700 leading-relaxed">{book.description}</p>
+        </div>
+
+        {hasAudio && (
+          <div class="bg-amber-50 border border-amber-100 rounded-xl p-4" data-pagefind-ignore>
+            <p class="text-xs font-semibold uppercase tracking-wide text-amber-600 mb-2">Reproducir audiolibro</p>
+            <audio controls class="w-full" preload="none">
+              <source src={book.audioUrl} type="audio/mpeg" />
+              Tu navegador no soporta audio HTML5.
+            </audio>
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+</Layout>

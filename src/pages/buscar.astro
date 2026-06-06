@@ -1,0 +1,53 @@
+---
+import Layout from '../layouts/Layout.astro';
+const base = import.meta.env.BASE_URL;
+---
+
+<Layout title="Buscar" description="Busca libros en LibroLibre por título, autor o género.">
+  <div class="max-w-3xl mx-auto px-4 py-10">
+    <h1 class="text-3xl font-serif font-bold text-stone-900 mb-2">Buscar libros</h1>
+    <p class="text-stone-500 mb-8">Encuentra por título, autor o descripción.</p>
+
+    <link href={`${base}pagefind/pagefind-ui.css`} rel="stylesheet" />
+
+    <div id="search" class="mb-6"></div>
+
+    <p id="search-hint" class="text-sm text-stone-400 text-center hidden">
+      La búsqueda solo funciona en el sitio publicado. En modo desarrollo usa el catálogo.
+    </p>
+  </div>
+</Layout>
+
+<style is:global>
+  .pagefind-ui__search-input {
+    border-radius: 0.75rem !important;
+    border-color: #d6d3d1 !important;
+    font-family: inherit !important;
+  }
+  .pagefind-ui__result-title {
+    color: #064e3b !important;
+    font-family: Georgia, serif !important;
+  }
+  .pagefind-ui__button {
+    background-color: #065f46 !important;
+    border-radius: 0.5rem !important;
+  }
+</style>
+
+<script define:vars={{ base }}>
+  const script = document.createElement('script');
+  script.src = `${base}pagefind/pagefind-ui.js`;
+  script.onload = () => {
+    new window.PagefindUI({
+      element: '#search',
+      showImages: true,
+      baseUrl: base,
+      excerptLength: 20,
+    });
+  };
+  script.onerror = () => {
+    document.getElementById('search-hint')?.classList.remove('hidden');
+    document.getElementById('search')?.remove();
+  };
+  document.head.appendChild(script);
+</script>

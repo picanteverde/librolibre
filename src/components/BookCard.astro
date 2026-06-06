@@ -1,0 +1,91 @@
+---
+import type { Book } from '../types/book';
+import { url } from '../utils/url';
+
+interface Props {
+  book: Book;
+}
+
+const { book } = Astro.props;
+const coverSrc = book.cover.startsWith('http') ? book.cover : url(book.cover);
+const hasPdf = book.pdfUrl && book.pdfUrl !== '#';
+const hasAudio = book.audioUrl && book.audioUrl !== '#';
+---
+
+<article class="bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col">
+  <a href={url(`libros/${book.slug}`)} class="block overflow-hidden bg-stone-100">
+    <img
+      src={coverSrc}
+      alt={`Portada de ${book.title}`}
+      class="w-full object-cover aspect-[3/4]"
+      loading="lazy"
+      onerror={`this.src='${url('covers/placeholder.svg')}'`}
+    />
+  </a>
+
+  <div class="p-4 flex flex-col flex-1 gap-2">
+    <div class="flex flex-wrap gap-1">
+      {book.genre.slice(0, 2).map(g => (
+        <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-100">
+          {g}
+        </span>
+      ))}
+      <span class="text-xs text-stone-400 ml-auto">{book.year}</span>
+    </div>
+
+    <a href={url(`libros/${book.slug}`)} class="hover:text-brand-800 transition-colors">
+      <h3 class="font-serif font-bold text-stone-900 leading-snug line-clamp-2">{book.title}</h3>
+    </a>
+    <p class="text-sm text-stone-500">{book.author}</p>
+
+    <div class="flex items-center gap-3 text-xs text-stone-400 mt-auto pt-2">
+      {book.pages > 0 && (
+        <span class="flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          {book.pages} pág.
+        </span>
+      )}
+      {book.duration && (
+        <span class="flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M12 18.364V5.636m0 0l-3.536 3.536M12 5.636l3.536 3.536"/>
+          </svg>
+          {book.duration}
+        </span>
+      )}
+    </div>
+
+    <div class="flex gap-2 mt-2">
+      {hasPdf ? (
+        <a
+          href={book.pdfUrl}
+          target="_blank"
+          rel="noopener"
+          class="flex-1 text-center text-xs font-semibold py-2 px-3 rounded-lg bg-brand-800 text-white hover:bg-brand-700 transition-colors"
+        >
+          PDF
+        </a>
+      ) : (
+        <span class="flex-1 text-center text-xs font-semibold py-2 px-3 rounded-lg bg-stone-100 text-stone-400 cursor-default">
+          PDF
+        </span>
+      )}
+      {hasAudio ? (
+        <a
+          href={book.audioUrl}
+          target="_blank"
+          rel="noopener"
+          class="flex-1 text-center text-xs font-semibold py-2 px-3 rounded-lg bg-amber-500 text-white hover:bg-amber-400 transition-colors"
+        >
+          Audio
+        </a>
+      ) : (
+        <span class="flex-1 text-center text-xs font-semibold py-2 px-3 rounded-lg bg-stone-100 text-stone-400 cursor-default">
+          Audio
+        </span>
+      )}
+    </div>
+  </div>
+</article>
