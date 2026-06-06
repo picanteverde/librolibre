@@ -6,7 +6,8 @@
     "dev": "astro dev",
     "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
-    "add-book": "tsx scripts/add-book.ts"
+    "add-book": "tsx scripts/add-book.ts",
+    "deploy": "bash deploy.sh"
   },
   "dependencies": {
     "@astrojs/tailwind": "^5.1.0",
